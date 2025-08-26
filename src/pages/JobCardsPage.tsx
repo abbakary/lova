@@ -9,10 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Search, Filter, Eye, Edit, Clock, User, CheckCircle, AlertCircle } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
+import { useJobCardStore } from "@/hooks/useJobCardStore";
 import { JobCard, JobCardStatus } from "@/types";
 
 export default function JobCardsPage() {
-  const { jobCards, addJobCard, updateJobCard, orders, customers } = useApp();
+  const { jobCards, addJobCard, updateJobCard } = useJobCardStore();
+  const { orders, customers } = useApp();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<JobCardStatus | "all">("all");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
