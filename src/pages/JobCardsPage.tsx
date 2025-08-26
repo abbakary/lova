@@ -172,11 +172,11 @@ export default function JobCardsPage() {
               </div>
 
               <div>
-                <Label htmlFor="instructions">Work Instructions</Label>
+                <Label htmlFor="instructions">Work Description</Label>
                 <Textarea
                   value={newJobCard.instructions}
                   onChange={(e) => setNewJobCard({...newJobCard, instructions: e.target.value})}
-                  placeholder="Detailed instructions for the technician..."
+                  placeholder="Describe the work to be performed..."
                   rows={4}
                 />
               </div>
