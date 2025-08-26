@@ -314,16 +314,16 @@ export default function JobCardsPage() {
                   </div>
                 )}
 
-                {jobCard.timeIn && (
+                {jobCard.timeTracking?.serviceStartTime && (
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Time In</p>
-                      <p className="font-medium">{jobCard.timeIn.toLocaleTimeString()}</p>
+                      <p className="text-sm text-muted-foreground">Started At</p>
+                      <p className="font-medium">{jobCard.timeTracking.serviceStartTime.toLocaleTimeString()}</p>
                     </div>
-                    {jobCard.timeOut && (
+                    {jobCard.timeTracking.serviceEndTime && (
                       <div>
-                        <p className="text-sm text-muted-foreground">Time Out</p>
-                        <p className="font-medium">{jobCard.timeOut.toLocaleTimeString()}</p>
+                        <p className="text-sm text-muted-foreground">Completed At</p>
+                        <p className="font-medium">{jobCard.timeTracking.serviceEndTime.toLocaleTimeString()}</p>
                       </div>
                     )}
                   </div>
@@ -331,37 +331,45 @@ export default function JobCardsPage() {
 
                 <div className="flex justify-end gap-2">
                   {jobCard.status === "assigned" && (
-                    <Button 
-                      size="sm" 
-                      onClick={() => updateJobCard(jobCard.id, { 
-                        status: "in_progress", 
-                        timeIn: new Date() 
+                    <Button
+                      size="sm"
+                      onClick={() => updateJobCard(jobCard.id, {
+                        status: "in_progress",
+                        startedAt: new Date(),
+                        timeTracking: {
+                          ...jobCard.timeTracking,
+                          serviceStartTime: new Date()
+                        }
                       })}
-                      className="bg-gradient-primary hover:bg-gradient-primary/90"
+                      className="bg-green-600 hover:bg-green-700 text-white"
                     >
                       Start Work
                     </Button>
                   )}
                   {jobCard.status === "in_progress" && (
-                    <Button 
-                      size="sm" 
-                      onClick={() => updateJobCard(jobCard.id, { 
-                        status: "completed", 
-                        timeOut: new Date(),
-                        actualHours: jobCard.timeIn ? 
-                          (new Date().getTime() - jobCard.timeIn.getTime()) / (1000 * 60 * 60) : 
-                          jobCard.estimatedHours
+                    <Button
+                      size="sm"
+                      onClick={() => updateJobCard(jobCard.id, {
+                        status: "completed",
+                        completedAt: new Date(),
+                        timeTracking: {
+                          ...jobCard.timeTracking,
+                          serviceEndTime: new Date(),
+                          actualDuration: jobCard.timeTracking?.serviceStartTime ?
+                            (new Date().getTime() - jobCard.timeTracking.serviceStartTime.getTime()) / (1000 * 60) :
+                            jobCard.estimatedDuration
+                        }
                       })}
-                      variant="outline"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                       Complete
                     </Button>
                   )}
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="border-green-300 text-green-700 hover:bg-green-50">
                     <Eye className="w-4 h-4 mr-1" />
                     View
                   </Button>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="border-green-300 text-green-700 hover:bg-green-50">
                     <Edit className="w-4 h-4 mr-1" />
                     Edit
                   </Button>
