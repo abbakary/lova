@@ -37,13 +37,30 @@ export default function JobCardsPage() {
 
   const handleCreateJobCard = () => {
     addJobCard({
-      ...newJobCard,
+      orderId: newJobCard.orderId,
+      customerId: orders.find(o => o.id === newJobCard.orderId)?.customerId || '',
+      assignedTo: newJobCard.assignedTo,
+      assignedTechnician: {
+        id: newJobCard.assignedTo,
+        name: newJobCard.assignedTo,
+        skills: [],
+        experience: ''
+      },
+      workDescription: newJobCard.instructions,
+      serviceType: 'general_repair',
+      workInstructions: [newJobCard.instructions],
+      servicesRequired: [],
+      partsRequired: [],
+      partsIssued: [],
       status: "assigned",
-      actualHours: 0,
-      notes: [],
-      materials: [],
-      timeIn: null,
-      timeOut: null
+      priority: newJobCard.priority,
+      progressNotes: [],
+      timeTracking: {
+        estimatedDuration: newJobCard.estimatedHours * 60
+      },
+      estimatedDuration: newJobCard.estimatedHours * 60,
+      qualityChecks: [],
+      createdBy: 'admin'
     });
     setIsCreateOpen(false);
     setNewJobCard({
