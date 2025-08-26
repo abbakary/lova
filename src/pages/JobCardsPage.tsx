@@ -29,7 +29,8 @@ export default function JobCardsPage() {
 
   const filteredJobCards = jobCards.filter(jobCard => {
     const matchesSearch = jobCard.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         jobCard.instructions.toLowerCase().includes(searchTerm.toLowerCase());
+                         jobCard.workDescription.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (jobCard.assignedTechnician?.name || jobCard.assignedTo).toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || jobCard.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
