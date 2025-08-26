@@ -257,20 +257,24 @@ export default function JobCardsPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Assigned To</p>
                     <p className="font-medium flex items-center gap-1">
                       <User className="w-3 h-3" />
-                      {jobCard.assignedTo}
+                      {jobCard.assignedTechnician?.name || jobCard.assignedTo}
                     </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Estimated Time</p>
                     <p className="font-medium flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      {jobCard.estimatedHours}h
+                      {Math.round((jobCard.estimatedDuration || 0) / 60)}h
                     </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Service Type</p>
+                    <p className="font-medium">{jobCard.serviceType?.replace('_', ' ') || 'General'}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Created</p>
@@ -279,9 +283,36 @@ export default function JobCardsPage() {
                 </div>
 
                 <div className="mb-4">
-                  <p className="text-sm text-muted-foreground mb-2">Instructions</p>
-                  <p className="text-sm bg-muted/30 p-3 rounded-lg">{jobCard.instructions}</p>
+                  <p className="text-sm text-muted-foreground mb-2">Work Description</p>
+                  <p className="text-sm bg-green-50 border border-green-200 p-3 rounded-lg">{jobCard.workDescription}</p>
                 </div>
+
+                {jobCard.partsRequired && jobCard.partsRequired.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-sm text-muted-foreground mb-2">Parts Required</p>
+                    <div className="flex flex-wrap gap-2">
+                      {jobCard.partsRequired.slice(0, 3).map((part, index) => (
+                        <Badge key={index} variant="outline" className="bg-green-100 border-green-300 text-green-800">
+                          {part.name}
+                        </Badge>
+                      ))}
+                      {jobCard.partsRequired.length > 3 && (
+                        <Badge variant="outline" className="bg-green-100 border-green-300 text-green-800">
+                          +{jobCard.partsRequired.length - 3} more
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {jobCard.progressNotes && jobCard.progressNotes.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-sm text-muted-foreground mb-2">Latest Progress</p>
+                    <p className="text-sm bg-emerald-50 border border-emerald-200 p-3 rounded-lg">
+                      {jobCard.progressNotes[jobCard.progressNotes.length - 1]?.note}
+                    </p>
+                  </div>
+                )}
 
                 {jobCard.timeIn && (
                   <div className="grid grid-cols-2 gap-4 mb-4">
