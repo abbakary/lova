@@ -227,18 +227,18 @@ export default function JobCardsPage() {
       <div className="grid gap-4">
         {filteredJobCards.map((jobCard) => {
           const order = orders.find(o => o.id === jobCard.orderId);
-          const customer = order ? customers.find(c => c.id === order.customerId) : null;
-          
+          const customer = order ? customers.find(c => c.id === order.customerId) : customers.find(c => c.id === jobCard.customerId);
+
           return (
-            <Card key={jobCard.id} className="hover:shadow-elegant transition-all duration-200">
+            <Card key={jobCard.id} className="hover:shadow-elegant transition-all duration-200 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     {getStatusIcon(jobCard.status)}
                     <div>
-                      <CardTitle className="text-lg">Job Card #{jobCard.id.slice(-6).toUpperCase()}</CardTitle>
+                      <CardTitle className="text-lg">{jobCard.jobCardNumber || `Job Card #${jobCard.id.slice(-6).toUpperCase()}`}</CardTitle>
                       <CardDescription>
-                        {customer?.name} • Order #{order?.id.slice(-6).toUpperCase()}
+                        {customer?.name || 'Customer'} • {jobCard.vehicleInfo ? `${jobCard.vehicleInfo.make} ${jobCard.vehicleInfo.model}` : 'Vehicle'}
                       </CardDescription>
                     </div>
                   </div>
@@ -248,7 +248,7 @@ export default function JobCardsPage() {
                     </Badge>
                     <Badge variant="outline" className={
                       jobCard.priority === "high" ? "border-destructive text-destructive" :
-                      jobCard.priority === "medium" ? "border-warning text-warning" :
+                      jobCard.priority === "medium" ? "border-green-600 text-green-700 bg-green-100" :
                       "border-muted-foreground text-muted-foreground"
                     }>
                       {jobCard.priority}
