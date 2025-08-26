@@ -50,7 +50,7 @@ const getCustomerTypeBadge = (type: CustomerType) => {
     government: 'bg-blue-100 text-blue-800 border-blue-200',
     ngo: 'bg-green-100 text-green-800 border-green-200', 
     private: 'bg-purple-100 text-purple-800 border-purple-200',
-    personal: 'bg-orange-100 text-orange-800 border-orange-200',
+    personal: 'bg-milk-100 text-milk-800 border-milk-200',
   };
   
   return (
@@ -351,7 +351,7 @@ export const CustomerManagement = () => {
                 <p className="text-sm text-muted-foreground">Draft Registrations</p>
                 <p className="text-2xl font-bold">{stats.drafts}</p>
               </div>
-              <FileText className="w-8 h-8 text-orange-500" />
+              <FileText className="w-8 h-8 text-milk-500" />
             </div>
           </CardContent>
         </Card>
@@ -403,10 +403,10 @@ export const CustomerManagement = () => {
               {drafts.map((draft) => (
                 <div 
                   key={draft.id} 
-                  className="flex items-center justify-between p-3 rounded-lg border border-orange-200 bg-orange-50/50"
+                  className="flex items-center justify-between p-3 rounded-lg border border-milk-200 bg-milk-50/50"
                 >
                   <div className="flex items-center space-x-3">
-                    <FileText className="w-5 h-5 text-orange-600" />
+                    <FileText className="w-5 h-5 text-milk-600" />
                     <div>
                       <div className="font-medium">
                         {draft.data.firstName || 'Unnamed'} {draft.data.lastName || 'Customer'}
@@ -484,7 +484,7 @@ export const CustomerManagement = () => {
                         {getCustomerTypeBadge(customer.type)}
                         {customer.subType && getSubTypeBadge(customer.subType)}
                         {!customer.isComplete && (
-                          <Badge variant="outline" className="text-xs bg-orange-50 text-orange-700 border-orange-200">
+                          <Badge variant="outline" className="text-xs bg-milk-50 text-milk-700 border-milk-200">
                             Incomplete
                           </Badge>
                         )}

@@ -9,10 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Search, Filter, Eye, Edit, Clock, User, CheckCircle, AlertCircle } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
+import { useJobCardStore } from "@/hooks/useJobCardStore";
 import { JobCard, JobCardStatus } from "@/types";
 
 export default function JobCardsPage() {
-  const { jobCards, addJobCard, updateJobCard, orders, customers } = useApp();
+  const { jobCards, addJobCard, updateJobCard } = useJobCardStore();
+  const { orders, customers } = useApp();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<JobCardStatus | "all">("all");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -27,20 +29,38 @@ export default function JobCardsPage() {
 
   const filteredJobCards = jobCards.filter(jobCard => {
     const matchesSearch = jobCard.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         jobCard.instructions.toLowerCase().includes(searchTerm.toLowerCase());
+                         jobCard.workDescription.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (jobCard.assignedTechnician?.name || jobCard.assignedTo).toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || jobCard.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
   const handleCreateJobCard = () => {
     addJobCard({
-      ...newJobCard,
+      orderId: newJobCard.orderId,
+      customerId: orders.find(o => o.id === newJobCard.orderId)?.customerId || '',
+      assignedTo: newJobCard.assignedTo,
+      assignedTechnician: {
+        id: newJobCard.assignedTo,
+        name: newJobCard.assignedTo,
+        skills: [],
+        experience: ''
+      },
+      workDescription: newJobCard.instructions,
+      serviceType: 'general_repair',
+      workInstructions: [newJobCard.instructions],
+      servicesRequired: [],
+      partsRequired: [],
+      partsIssued: [],
       status: "assigned",
-      actualHours: 0,
-      notes: [],
-      materials: [],
-      timeIn: null,
-      timeOut: null
+      priority: newJobCard.priority,
+      progressNotes: [],
+      timeTracking: {
+        estimatedDuration: newJobCard.estimatedHours * 60
+      },
+      estimatedDuration: newJobCard.estimatedHours * 60,
+      qualityChecks: [],
+      createdBy: 'admin'
     });
     setIsCreateOpen(false);
     setNewJobCard({
@@ -152,11 +172,11 @@ export default function JobCardsPage() {
               </div>
 
               <div>
-                <Label htmlFor="instructions">Work Instructions</Label>
+                <Label htmlFor="instructions">Work Description</Label>
                 <Textarea
                   value={newJobCard.instructions}
                   onChange={(e) => setNewJobCard({...newJobCard, instructions: e.target.value})}
-                  placeholder="Detailed instructions for the technician..."
+                  placeholder="Describe the work to be performed..."
                   rows={4}
                 />
               </div>
@@ -207,18 +227,18 @@ export default function JobCardsPage() {
       <div className="grid gap-4">
         {filteredJobCards.map((jobCard) => {
           const order = orders.find(o => o.id === jobCard.orderId);
-          const customer = order ? customers.find(c => c.id === order.customerId) : null;
-          
+          const customer = order ? customers.find(c => c.id === order.customerId) : customers.find(c => c.id === jobCard.customerId);
+
           return (
-            <Card key={jobCard.id} className="hover:shadow-elegant transition-all duration-200">
+            <Card key={jobCard.id} className="hover:shadow-elegant transition-all duration-200 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     {getStatusIcon(jobCard.status)}
                     <div>
-                      <CardTitle className="text-lg">Job Card #{jobCard.id.slice(-6).toUpperCase()}</CardTitle>
+                      <CardTitle className="text-lg">{jobCard.jobCardNumber || `Job Card #${jobCard.id.slice(-6).toUpperCase()}`}</CardTitle>
                       <CardDescription>
-                        {customer?.name} • Order #{order?.id.slice(-6).toUpperCase()}
+                        {customer?.name || 'Customer'} • {jobCard.vehicleInfo ? `${jobCard.vehicleInfo.make} ${jobCard.vehicleInfo.model}` : 'Vehicle'}
                       </CardDescription>
                     </div>
                   </div>
@@ -228,7 +248,7 @@ export default function JobCardsPage() {
                     </Badge>
                     <Badge variant="outline" className={
                       jobCard.priority === "high" ? "border-destructive text-destructive" :
-                      jobCard.priority === "medium" ? "border-warning text-warning" :
+                      jobCard.priority === "medium" ? "border-green-600 text-green-700 bg-green-100" :
                       "border-muted-foreground text-muted-foreground"
                     }>
                       {jobCard.priority}
@@ -237,20 +257,24 @@ export default function JobCardsPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Assigned To</p>
                     <p className="font-medium flex items-center gap-1">
                       <User className="w-3 h-3" />
-                      {jobCard.assignedTo}
+                      {jobCard.assignedTechnician?.name || jobCard.assignedTo}
                     </p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Estimated Time</p>
                     <p className="font-medium flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      {jobCard.estimatedHours}h
+                      {Math.round((jobCard.estimatedDuration || 0) / 60)}h
                     </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Service Type</p>
+                    <p className="font-medium">{jobCard.serviceType?.replace('_', ' ') || 'General'}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Created</p>
@@ -259,20 +283,47 @@ export default function JobCardsPage() {
                 </div>
 
                 <div className="mb-4">
-                  <p className="text-sm text-muted-foreground mb-2">Instructions</p>
-                  <p className="text-sm bg-muted/30 p-3 rounded-lg">{jobCard.instructions}</p>
+                  <p className="text-sm text-muted-foreground mb-2">Work Description</p>
+                  <p className="text-sm bg-green-50 border border-green-200 p-3 rounded-lg">{jobCard.workDescription}</p>
                 </div>
 
-                {jobCard.timeIn && (
+                {jobCard.partsRequired && jobCard.partsRequired.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-sm text-muted-foreground mb-2">Parts Required</p>
+                    <div className="flex flex-wrap gap-2">
+                      {jobCard.partsRequired.slice(0, 3).map((part, index) => (
+                        <Badge key={index} variant="outline" className="bg-green-100 border-green-300 text-green-800">
+                          {part.name}
+                        </Badge>
+                      ))}
+                      {jobCard.partsRequired.length > 3 && (
+                        <Badge variant="outline" className="bg-green-100 border-green-300 text-green-800">
+                          +{jobCard.partsRequired.length - 3} more
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {jobCard.progressNotes && jobCard.progressNotes.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-sm text-muted-foreground mb-2">Latest Progress</p>
+                    <p className="text-sm bg-emerald-50 border border-emerald-200 p-3 rounded-lg">
+                      {jobCard.progressNotes[jobCard.progressNotes.length - 1]?.note}
+                    </p>
+                  </div>
+                )}
+
+                {jobCard.timeTracking?.serviceStartTime && (
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Time In</p>
-                      <p className="font-medium">{jobCard.timeIn.toLocaleTimeString()}</p>
+                      <p className="text-sm text-muted-foreground">Started At</p>
+                      <p className="font-medium">{jobCard.timeTracking.serviceStartTime.toLocaleTimeString()}</p>
                     </div>
-                    {jobCard.timeOut && (
+                    {jobCard.timeTracking.serviceEndTime && (
                       <div>
-                        <p className="text-sm text-muted-foreground">Time Out</p>
-                        <p className="font-medium">{jobCard.timeOut.toLocaleTimeString()}</p>
+                        <p className="text-sm text-muted-foreground">Completed At</p>
+                        <p className="font-medium">{jobCard.timeTracking.serviceEndTime.toLocaleTimeString()}</p>
                       </div>
                     )}
                   </div>
@@ -280,37 +331,45 @@ export default function JobCardsPage() {
 
                 <div className="flex justify-end gap-2">
                   {jobCard.status === "assigned" && (
-                    <Button 
-                      size="sm" 
-                      onClick={() => updateJobCard(jobCard.id, { 
-                        status: "in_progress", 
-                        timeIn: new Date() 
+                    <Button
+                      size="sm"
+                      onClick={() => updateJobCard(jobCard.id, {
+                        status: "in_progress",
+                        startedAt: new Date(),
+                        timeTracking: {
+                          ...jobCard.timeTracking,
+                          serviceStartTime: new Date()
+                        }
                       })}
-                      className="bg-gradient-primary hover:bg-gradient-primary/90"
+                      className="bg-green-600 hover:bg-green-700 text-white"
                     >
                       Start Work
                     </Button>
                   )}
                   {jobCard.status === "in_progress" && (
-                    <Button 
-                      size="sm" 
-                      onClick={() => updateJobCard(jobCard.id, { 
-                        status: "completed", 
-                        timeOut: new Date(),
-                        actualHours: jobCard.timeIn ? 
-                          (new Date().getTime() - jobCard.timeIn.getTime()) / (1000 * 60 * 60) : 
-                          jobCard.estimatedHours
+                    <Button
+                      size="sm"
+                      onClick={() => updateJobCard(jobCard.id, {
+                        status: "completed",
+                        completedAt: new Date(),
+                        timeTracking: {
+                          ...jobCard.timeTracking,
+                          serviceEndTime: new Date(),
+                          actualDuration: jobCard.timeTracking?.serviceStartTime ?
+                            (new Date().getTime() - jobCard.timeTracking.serviceStartTime.getTime()) / (1000 * 60) :
+                            jobCard.estimatedDuration
+                        }
                       })}
-                      variant="outline"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                       Complete
                     </Button>
                   )}
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="border-green-300 text-green-700 hover:bg-green-50">
                     <Eye className="w-4 h-4 mr-1" />
                     View
                   </Button>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="border-green-300 text-green-700 hover:bg-green-50">
                     <Edit className="w-4 h-4 mr-1" />
                     Edit
                   </Button>

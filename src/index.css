@@ -144,7 +144,7 @@ body {
 }
 
 .status-on-hold {
-  @apply bg-yellow-100 text-yellow-800 border-yellow-200;
+  @apply bg-green-100 text-green-800 border-green-200;
 }
 
 /* Interactive Elements */
@@ -367,7 +367,7 @@ body {
 }
 
 .notification-warning {
-  @apply bg-yellow-50 border-yellow-200 text-yellow-800;
+  @apply bg-milk-50 border-milk-200 text-milk-800;
 }
 
 .notification-info {
@@ -440,7 +440,7 @@ nav button {
 }
 
 .priority-medium {
-  @apply bg-yellow-100 text-yellow-800 border border-yellow-200;
+  @apply bg-green-100 text-green-800 border border-green-200;
 }
 
 .priority-low {
@@ -464,9 +464,22 @@ nav button {
   @apply text-gray-600;
 }
 
+/* Customer Management - Milk Theme */
+.customer-card-milk {
+  @apply bg-milk-50 border-milk-200 text-milk-800;
+}
+
+.customer-status-milk {
+  @apply bg-milk-100 border-milk-300 text-milk-800;
+}
+
+.customer-draft-milk {
+  @apply bg-milk-50 border-milk-200 text-milk-700;
+}
+
 /* Final Professional Polish */
 .professional-shadow {
-  box-shadow: 
+  box-shadow:
     0 1px 3px 0 rgba(0, 0, 0, 0.1),
     0 1px 2px 0 rgba(0, 0, 0, 0.06),
     0 0 0 1px rgba(0, 0, 0, 0.05);
