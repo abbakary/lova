@@ -70,6 +70,18 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				milk: {
+					50: '#FEFDFB',
+					100: '#FBF8F3',
+					200: '#F5F0E8',
+					300: '#EDE5D6',
+					400: '#E0D4C1',
+					500: '#D1C2A7',
+					600: '#B8A285',
+					700: '#9B8568',
+					800: '#8B7355',
+					900: '#5D4A37'
 				}
 			},
 			backgroundImage: {
