@@ -367,7 +367,7 @@ body {
 }
 
 .notification-warning {
-  @apply bg-yellow-50 border-yellow-200 text-yellow-800;
+  @apply bg-milk-50 border-milk-200 text-milk-800;
 }
 
 .notification-info {
